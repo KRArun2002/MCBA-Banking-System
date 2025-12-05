@@ -1,0 +1,94 @@
+@model List<BillPayViewModel>
+@{
+    ViewData["Title"] = "Manage Bill Payments";
+}
+
+<div class="page-header">
+    <h1>Manage Bill Payments</h1>
+    <p>Block or unblock scheduled payments</p>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+        <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["ErrorMessage"]
+        <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+    </div>
+}
+
+@if (Model.Any())
+{
+    <div class="admin-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Bill Pay ID</th>
+                    <th>Account Number</th>
+                    <th>Payee</th>
+                    <th>Amount</th>
+                    <th>Schedule Date</th>
+                    <th>Period</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var billPay in Model)
+                {
+                    <tr class="@(billPay.IsBlocked ? "blocked-row" : "")">
+                        <td>@billPay.BillPayID</td>
+                        <td>@billPay.AccountNumber</td>
+                        <td>@billPay.PayeeName</td>
+                        <td>@billPay.Amount.ToString("C")</td>
+                        <td>@billPay.ScheduleTimeUtc.ToLocalTime().ToString("dd/MM/yyyy hh:mm tt")</td>
+                        <td>@billPay.PeriodDisplay</td>
+                        <td>
+                            @if (billPay.IsBlocked)
+                            {
+                                <span class="status-badge status-blocked">Blocked</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-active">Active</span>
+                            }
+                        </td>
+                        <td>
+                            @if (billPay.IsBlocked)
+                            {
+                                <form asp-action="Unblock" asp-route-id="@billPay.BillPayID" method="post" style="display: inline;">
+                                    <button type="submit" class="btn btn-small btn-success" 
+                                            onclick="return confirm('Unblock this bill payment?')">
+                                        Unblock
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-action="Block" asp-route-id="@billPay.BillPayID" method="post" style="display: inline;">
+                                    <button type="submit" class="btn btn-small btn-danger" 
+                                            onclick="return confirm('Block this bill payment?')">
+                                        Block
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        No bill payments found.
+    </div>
+}

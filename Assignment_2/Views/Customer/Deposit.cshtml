@@ -1,0 +1,11 @@
+@model IEnumerable<Account>
+@{
+    ViewData["Title"] = "Deposit";
+}
+
+<div class="page-header">
+    <h1>Make a Deposit</h1>
+    <p>Select an account to deposit money into</p>
+</div>
+
+@await Html.PartialAsync("_AccountList", Model)

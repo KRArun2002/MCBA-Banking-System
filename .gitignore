@@ -1,0 +1,58 @@
+# User-specific files
+.idea/
+.vscode/
+
+# Windows Installer files
+*.cab
+*.msi
+*.msm
+*.msp
+
+# Windows Installer XML files
+*.wixpdb
+
+# .NET Core build folders
+.vs/
+.vs2017/
+.vs2019/
+.vs2015/
+bin/
+obj/
+
+# ASP.NET Scaffolding
+ScaffoldingReadMe.txt
+
+# ASP.NET Core build folder
+wwwroot/js/
+wwwroot/lib/
+wwwroot/favicon.ico
+
+# ASP.NET Core Data protection keys
+DataProtection-Keys/
+
+# Temporary ASP.NET files
+Temporary ASP.NET Files/
+
+# Rider project files
+.idea/
+
+# User-specific files for .NET Core
+*user/
+*userosscache/
+*userprefs/
+
+# macOS
+.DS_Store
+Data/.DS_Store
+
+# Ignore build output for both project folders
+Assignment_2/bin/
+Assignment_2/obj/
+Assignment_2.Tests/bin/
+Assignment_2.Tests/obj/
+Assignment_2.AdminAPI/bin/
+Assignment_2.AdminAPI/obj/
+Assignment_2.AdminPortal/bin/
+Assignment_2.AdminPortal/obj/
+Assignment_2.AdminAPI.Tests/bin/
+Assignment_2.AdminAPI.Tests/obj/

@@ -1,0 +1,20 @@
+@model Customer
+@{
+    ViewData["Title"] = "My Accounts";
+}
+
+<div class="page-header">
+    <h1>Welcome, @Model.Name</h1>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+        <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+    </div>
+}
+
+<h2>Your Accounts</h2>
+
+@await Html.PartialAsync("_AccountList", Model.Accounts)

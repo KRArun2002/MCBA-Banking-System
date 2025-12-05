@@ -1,0 +1,105 @@
+@model Account
+@{
+    var transactionType = ViewBag.TransactionType as string;
+    var amount = (decimal)ViewBag.Amount;
+    var comment = ViewBag.Comment?.ToString();
+    var destinationAccount = ViewBag.DestinationAccount as Account;
+    var serviceFee = ViewBag.ServiceFee as decimal? ?? 0;
+    var freeTransactions = ViewBag.FreeTransactions as int? ?? 0;
+}
+
+<div class="page-header">
+    <h1>Confirm @transactionType</h1>
+    <p>Please review the transaction details below</p>
+</div>
+
+<div class="confirmation-card">
+    <h3>Transaction Details</h3>
+    
+    <div class="detail-row">
+        <span class="detail-label">Transaction Type:</span>
+        <span class="detail-value"><strong>@transactionType</strong></span>
+    </div>
+
+    <div class="detail-row">
+        <span class="detail-label">From Account:</span>
+        <span class="detail-value">@Model.AccountNumber (@(Model.AccountType == "S" ? "Savings" : "Checking"))</span>
+    </div>
+
+    @if (destinationAccount != null)
+    {
+        <div class="detail-row">
+            <span class="detail-label">To Account:</span>
+            <span class="detail-value">@destinationAccount.AccountNumber (@(destinationAccount.AccountType == "S" ? "Savings" : "Checking"))</span>
+        </div>
+    }
+
+    <div class="detail-row">
+        <span class="detail-label">Current Balance:</span>
+        <span class="detail-value">@Model.Balance.ToString("C")</span>
+    </div>
+
+    <div class="detail-row highlight">
+        <span class="detail-label">Amount:</span>
+        <span class="detail-value success">@amount.ToString("C")</span>
+    </div>
+
+    @if (serviceFee > 0)
+    {
+        <div class="detail-row">
+            <span class="detail-label">Service Fee:</span>
+            <span class="detail-value">@serviceFee.ToString("C")</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Total Debit:</span>
+            <span class="detail-value"><strong>@((amount + serviceFee).ToString("C"))</strong></span>
+        </div>
+    }
+
+    <div class="detail-row highlight">
+        <span class="detail-label">New Balance:</span>
+        <span class="detail-value"><strong>@((Model.Balance - amount - serviceFee).ToString("C"))</strong></span>
+    </div>
+
+    @if (destinationAccount != null)
+    {
+        <div class="detail-row">
+            <span class="detail-label">Destination New Balance:</span>
+            <span class="detail-value"><strong>@((destinationAccount.Balance + amount).ToString("C"))</strong></span>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(comment))
+    {
+        <div class="detail-row">
+            <span class="detail-label">Comment:</span>
+            <span class="detail-value">@comment</span>
+        </div>
+    }
+
+    <div class="detail-row">
+        <span class="detail-label">Transaction Time:</span>
+        <span class="detail-value">@DateTime.Now.ToString("dd/MM/yyyy hh:mm:ss tt")</span>
+    </div>
+
+    @if (freeTransactions > 0)
+    {
+        <div class="detail-row">
+            <span class="detail-label">Free Transactions Remaining:</span>
+            <span class="detail-value">@freeTransactions</span>
+        </div>
+    }
+</div>
+
+<div class="alert alert-info">
+    <strong>Note:</strong> Once confirmed, this transaction cannot be reversed.
+</div>
+
+<div class="form-actions">
+    <form asp-action="Confirm@(transactionType)" method="post" style="display: inline;">
+        <button type="submit" class="btn btn-success">Confirm @transactionType</button>
+    </form>
+    <form asp-action="Cancel@(transactionType)" method="post" style="display: inline;">
+        <button type="submit" class="btn btn-danger">Cancel</button>
+    </form>
+</div>

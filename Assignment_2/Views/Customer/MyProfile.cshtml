@@ -1,0 +1,78 @@
+@model Customer
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="page-header">
+    <h1>My Profile</h1>
+    <p>View and manage your personal information</p>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+        <button class="alert-close" onclick="this.parentElement.remove()">x</button>
+    </div>
+}
+
+<div class="confirmation-card">
+    <h3>Personal Information</h3>
+    
+    <div class="detail-row">
+        <span class="detail-label">Name:</span>
+        <span class="detail-value">@Model.Name</span>
+    </div>
+
+    <div class="detail-row">
+        <span class="detail-label">Tax File Number:</span>
+        <span class="detail-value">@(string.IsNullOrEmpty(Model.TFN) ? "Not provided" : Model.TFN)</span>
+    </div>
+
+    <div class="detail-row">
+        <span class="detail-label">Address:</span>
+        <span class="detail-value">@(string.IsNullOrEmpty(Model.Address) ? "Not provided" : Model.Address)</span>
+    </div>
+
+    <div class="detail-row">
+        <span class="detail-label">City:</span>
+        <span class="detail-value">@(string.IsNullOrEmpty(Model.City) ? "Not provided" : Model.City)</span>
+    </div>
+
+    <div class="detail-row">
+        <span class="detail-label">State:</span>
+        <span class="detail-value">@(string.IsNullOrEmpty(Model.State) ? "Not provided" : Model.State)</span>
+    </div>
+
+    <div class="detail-row">
+        <span class="detail-label">Postcode:</span>
+        <span class="detail-value">@(string.IsNullOrEmpty(Model.Postcode) ? "Not provided" : Model.Postcode)</span>
+    </div>
+
+    <div class="detail-row">
+        <span class="detail-label">Mobile:</span>
+        <span class="detail-value">@(string.IsNullOrEmpty(Model.Mobile) ? "Not provided" : Model.Mobile)</span>
+    </div>
+</div>
+
+<div class="form-actions">
+    <a asp-action="EditProfile" class="btn btn-primary">Edit Profile</a>
+</div>
+
+<div class="confirmation-card" style="margin-top: 32px;">
+    <h3>Change Password</h3>
+    
+    <div class="detail-row">
+        <span class="detail-label">Login ID:</span>
+        <span class="detail-value">@Model.Login.LoginID</span>
+    </div>
+
+    <div class="detail-row">
+        <span class="detail-label">Password:</span>
+        <span class="detail-value">********</span>
+    </div>
+</div>
+
+<div class="form-actions">
+    <a asp-action="ChangePassword" class="btn btn-secondary">Change Password</a>
+</div>

@@ -1,0 +1,91 @@
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model IPagedList<Transaction>
+@{
+    ViewData["Title"] = "Account Statements";
+    var account = (Account)ViewBag.Account;
+    var availableBalance = (decimal)ViewBag.AvailableBalance;
+}
+
+<div class="page-header">
+    <h1>Transaction History</h1>
+    <p>Account #@account.AccountNumber - @(account.AccountType == "S" ? "Savings Account" : "Checking Account")</p>
+</div>
+
+<div class="account-info">
+    <div class="detail-row">
+        <span class="detail-label">Current Balance:</span>
+        <span class="detail-value"><strong>@account.Balance.ToString("C")</strong></span>
+    </div>
+    <div class="detail-row">
+        <span class="detail-label">Available Balance:</span>
+        <span class="detail-value"><strong>@availableBalance.ToString("C")</strong></span>
+    </div>
+</div>
+
+<div class="form-actions" style="margin-bottom: 20px;">
+    <a asp-action="PrintStatements" asp-route-id="@account.AccountNumber" 
+       class="btn btn-primary" target="_blank">Print Transaction History</a>
+</div>
+
+@if (Model.Any())
+{
+    <div class="transactions-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Type</th>
+                    <th>Account</th>
+                    <th>Destination</th>
+                    <th>Amount</th>
+                    <th>Transaction Time</th>
+                    <th>Comment</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var transaction in Model)
+                {
+                    <tr>
+                        <td>@transaction.TransactionID</td>
+                        <td>
+                            @switch (transaction.TransactionType)
+                            {
+                                case "D": <span>Deposit</span> break;
+                                case "W": <span>Withdraw</span> break;
+                                case "T": <span>Transfer</span> break;
+                                case "S": <span>Service Charge</span> break;
+                            }
+                        </td>
+                        <td>@transaction.AccountNumber</td>
+                        <td>@(transaction.DestinationAccountNumber?.ToString() ?? "-")</td>
+                        <td class="@(transaction.TransactionType == "D" || (transaction.TransactionType == "T" && transaction.DestinationAccountNumber == null) ? "amount-positive" : "amount-negative")">
+                            @transaction.Amount.ToString("C")
+                        </td>
+                        <td>@transaction.TransactionTimeUtc.ToLocalTime().ToString("dd/MM/yyyy hh:mm tt")</td>
+                        <td>@(string.IsNullOrEmpty(transaction.Comment) ? "-" : transaction.Comment)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination">
+        @Html.PagedListPager(Model, page => Url.Action("ViewStatements", new { id = account.AccountNumber, page }),
+            new PagedListRenderOptions
+            {
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" }
+            })
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        No transactions found for this account.
+    </div>
+}
+
+<div class="form-actions" style="margin-top: 20px;">
+    <a asp-action="MyStatements" class="btn btn-secondary">Back to Accounts</a>
+</div>

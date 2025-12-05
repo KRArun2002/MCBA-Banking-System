@@ -1,0 +1,74 @@
+@model List<PayeeViewModel>
+@{
+    ViewData["Title"] = "Manage Payees";
+}
+
+<div class="page-header">
+    <h1>Manage Payees</h1>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+        <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+    </div>
+}
+
+<div class="filter-section">
+    <form method="get" asp-action="Index">
+        <div class="form-group-inline">
+            <label for="postcode">Filter by Postcode:</label>
+            <input id="postcode" name="postcode" type="text" value="@ViewBag.Postcode" 
+                   class="form-input" placeholder="e.g., 3000" maxlength="4" />
+            <button type="submit" class="btn btn-primary">Filter</button>
+            @if (!string.IsNullOrEmpty(ViewBag.Postcode))
+            {
+                <a asp-action="Index" class="btn btn-secondary">Clear Filter</a>
+            }
+        </div>
+    </form>
+</div>
+
+@if (Model.Any())
+{
+    <div class="admin-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Payee ID</th>
+                    <th>Name</th>
+                    <th>Address</th>
+                    <th>City</th>
+                    <th>State</th>
+                    <th>Postcode</th>
+                    <th>Phone</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var payee in Model)
+                {
+                    <tr>
+                        <td>@payee.PayeeID</td>
+                        <td>@payee.Name</td>
+                        <td>@payee.Address</td>
+                        <td>@payee.City</td>
+                        <td>@payee.State</td>
+                        <td>@payee.Postcode</td>
+                        <td>@payee.Phone</td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@payee.PayeeID" class="btn btn-small btn-primary">Edit</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        No payees found@(string.IsNullOrEmpty(ViewBag.Postcode) ? "." : $" for postcode {ViewBag.Postcode}.")
+    </div>
+}

@@ -1,0 +1,149 @@
+@model List<BillPay>
+@{
+    ViewData["Title"] = "Bill Payments";
+}
+
+<div class="page-header">
+    <h1>Scheduled Bill Payments</h1>
+    <p>Manage your scheduled bill payments</p>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+        <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-success" style="background: #fef2f2; border: 1px solid #fecaca; color: #dc2626;">
+        @TempData["ErrorMessage"]
+        <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+    </div>
+}
+
+<div class="form-actions" style="margin-bottom: 24px;">
+    <a asp-action="Create" class="btn btn-primary">Schedule New Bill Payment</a>
+</div>
+
+@if (Model.Any())
+{
+    <div class="transactions-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Bill Pay ID</th>
+                    <th>Account</th>
+                    <th>Payee</th>
+                    <th>Amount</th>
+                    <th>Scheduled</th>
+                    <th>Period</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var billPay in Model)
+                {
+                    <tr class="@(billPay.HasFailed ? "blocked-row" : "")">
+                        <td>@billPay.BillPayID</td>
+                        <td>@billPay.AccountNumber</td>
+                        <td>@billPay.Payee.Name</td>
+                        <td>@billPay.Amount.ToString("C")</td>
+                        <td>@billPay.ScheduleTimeUtc.ToLocalTime().ToString("dd/MM/yyyy hh:mm tt")</td>
+                        <td>@(billPay.Period == "M" ? "Monthly" : "One-time")</td>
+                        <td>
+                            @if (billPay.IsBlocked)
+                            {
+                                <span class="status-badge status-blocked">Blocked</span>
+                            }
+                            else if (billPay.HasFailed)
+                            {
+                                <span class="status-badge status-blocked">Failed</span>
+                            }
+                            else if (billPay.LastProcessedUtc.HasValue)
+                            {
+                                <span class="status-badge status-active">Processed</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-active">Scheduled</span>
+                            }
+                        </td>
+                        <td>
+                            @if (billPay.HasFailed)
+                            {
+                                <form asp-action="Retry" asp-route-id="@billPay.BillPayID" method="post" style="display: inline;">
+                                    <button type="submit" class="btn btn-small btn-success">Retry</button>
+                                </form>
+                            }
+                            <form asp-action="Cancel" asp-route-id="@billPay.BillPayID" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-small btn-danger" 
+                                        onclick="return confirm('Cancel this bill payment?')">
+                                    Cancel
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    @if (billPay.HasFailed)
+                    {
+                        <tr class="blocked-row">
+                            <td colspan="8" style="padding: 8px 16px; font-size: 14px;">
+                                <strong>Error:</strong> @billPay.FailureReason
+                                <span style="margin-left: 16px;">
+                                    <button onclick="showModifyModal(@billPay.BillPayID)" class="btn btn-small btn-primary">
+                                        Modify Schedule
+                                    </button>
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        You have no scheduled bill payments.
+    </div>
+}
+
+<!-- Modal for modifying schedule -->
+<div id="modifyModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 32px; border-radius: 12px; width: 90%; max-width: 500px;">
+        <h3 style="margin-bottom: 24px;">Modify Schedule Time</h3>
+        <form id="modifyForm" method="post">
+            <div class="form-group">
+                <label for="newScheduleTime">New Schedule Time</label>
+                <input type="datetime-local" id="newScheduleTime" name="newScheduleTime" class="form-input" required />
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update</button>
+                <button type="button" onclick="closeModifyModal()" class="btn btn-secondary">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function showModifyModal(billPayId) {
+        document.getElementById('modifyForm').action = '/BillPay/ModifySchedule?id=' + billPayId;
+        
+        // Set minimum datetime to now
+        var now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        document.getElementById('newScheduleTime').min = now.toISOString().slice(0, 16);
+        
+        document.getElementById('modifyModal').style.display = 'block';
+    }
+
+    function closeModifyModal() {
+        document.getElementById('modifyModal').style.display = 'none';
+    }
+</script>
+}

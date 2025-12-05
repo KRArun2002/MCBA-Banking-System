@@ -1,0 +1,11 @@
+@model IEnumerable<Account>
+@{
+    ViewData["Title"] = "Transfer";
+}
+
+<div class="page-header">
+    <h1>Transfer Money</h1>
+    <p>Select an account to transfer money from</p>
+</div>
+
+@await Html.PartialAsync("_AccountList", Model)

@@ -1,0 +1,40 @@
+@model IEnumerable<Account>
+@{
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<div class="account-list">
+    @foreach (var account in Model)
+    {
+        <div class="account-card">
+            <div class="account-header">
+                <div>
+                    <h3>@(account.AccountType == "S" ? "Savings Account" : "Checking Account")</h3>
+                    <p class="account-number">Account #@account.AccountNumber</p>
+                </div>
+                <div class="account-balance">
+                    <span class="balance-label">Balance</span>
+                    <span class="balance-amount">@account.Balance.ToString("C")</span>
+                </div>
+            </div>
+            <div class="account-actions">
+                @if (currentAction == "Deposit")
+                {
+                    <a href="@Url.Action("DepositForm", "Customer", new { id = account.AccountNumber })" class="btn btn-deposit">Deposit</a>
+                }
+                else if (currentAction == "Withdraw")
+                {
+                    <a href="@Url.Action("WithdrawForm", "Customer", new { id = account.AccountNumber })" class="btn btn-withdraw">Withdraw</a>
+                }
+                else if (currentAction == "Transfer")
+                {
+                    <a href="@Url.Action("TransferForm", "Customer", new { id = account.AccountNumber })" class="btn btn-transfer">Transfer</a>
+                }
+                else if (currentAction == "MyStatements")
+                {
+                    <a href="@Url.Action("ViewStatements", "Customer", new { id = account.AccountNumber })" class="btn btn-primary">View Statements</a>
+                }
+            </div>
+        </div>
+    }
+</div>

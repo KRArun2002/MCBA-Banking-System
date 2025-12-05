@@ -1,0 +1,71 @@
+@model Customer
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<div class="page-header">
+    <h1>Edit Profile</h1>
+    <p>Update your personal information</p>
+</div>
+
+<div class="form-container">
+    <form asp-action="EditProfile" method="post">
+        <input type="hidden" asp-for="CustomerID" />
+        <div asp-validation-summary="ModelOnly" class="error-summary"></div>
+
+        <div class="form-group">
+            <label asp-for="Name">Name</label>
+            <input asp-for="Name" class="form-input" required />
+            <span asp-validation-for="Name" class="error-message"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="TFN">Tax File Number</label>
+            <input asp-for="TFN" class="form-input" placeholder="### ### ###" maxlength="11" />
+            <span asp-validation-for="TFN" class="error-message"></span>
+            <small>Format: ### ### ###</small>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Address">Address</label>
+            <input asp-for="Address" class="form-input" />
+            <span asp-validation-for="Address" class="error-message"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="City">City</label>
+            <input asp-for="City" class="form-input" />
+            <span asp-validation-for="City" class="error-message"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="State">State</label>
+            <input asp-for="State" class="form-input" placeholder="VIC" maxlength="3" />
+            <span asp-validation-for="State" class="error-message"></span>
+            <small>2-3 uppercase letters (e.g., VIC, NSW, QLD)</small>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Postcode">Postcode</label>
+            <input asp-for="Postcode" class="form-input" placeholder="3000" maxlength="4" />
+            <span asp-validation-for="Postcode" class="error-message"></span>
+            <small>4 digits</small>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Mobile">Mobile</label>
+            <input asp-for="Mobile" class="form-input" placeholder="04## ### ###" maxlength="12" />
+            <span asp-validation-for="Mobile" class="error-message"></span>
+            <small>Format: 04## ### ###</small>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a asp-action="MyProfile" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

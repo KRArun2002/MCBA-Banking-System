@@ -1,0 +1,187 @@
+@model IEnumerable<Transaction>
+@{
+    ViewData["Title"] = "Print Transaction History";
+    Layout = null;
+    var account = (Account)ViewBag.Account;
+    var availableBalance = (decimal)ViewBag.AvailableBalance;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TransactionHistory_Account_@account.AccountNumber</title>
+    <style>
+        @@media print {
+            .no-print {
+                display: none;
+            }
+        }
+
+        body {
+            color: #1e293b;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #2563eb;
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #2563eb;
+        }
+
+        .account-summary {
+            margin-bottom: 30px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+        }
+
+        .summary-label {
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .summary-value {
+            font-weight: 700;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        thead {
+            background: #2563eb;
+            color: white;
+        }
+
+        th {
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .amount-positive {
+            color: #16a34a;
+            font-weight: 600;
+        }
+
+        .amount-negative {
+            color: #dc2626;
+            font-weight: 600;
+        }
+
+        .print-button {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>MCBA - Transaction History</h1>
+        <p>Generated on @DateTime.Now.ToString("dd/MM/yyyy hh:mm tt")</p>
+    </div>
+
+    <div class="account-summary">
+        <div class="summary-row">
+            <span class="summary-label">Account Number:</span>
+            <span class="summary-value">@account.AccountNumber</span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">Account Type:</span>
+            <span class="summary-value">@(account.AccountType == "S" ? "Savings Account" : "Checking Account")</span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">Current Balance:</span>
+            <span class="summary-value">@account.Balance.ToString("C")</span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">Available Balance:</span>
+            <span class="summary-value">@availableBalance.ToString("C")</span>
+        </div>
+    </div>
+
+    <div class="print-button no-print">
+        <button class="btn" onclick="window.print()">Print This Page</button>
+    </div>
+
+    @if (Model.Any())
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Type</th>
+                    <th>Account</th>
+                    <th>Destination</th>
+                    <th>Amount</th>
+                    <th>Transaction Time</th>
+                    <th>Comment</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var transaction in Model)
+                {
+                    <tr>
+                        <td>@transaction.TransactionID</td>
+                        <td>
+                            @switch (transaction.TransactionType)
+                            {
+                                case "D": <span>Deposit</span> break;
+                                case "W": <span>Withdraw</span> break;
+                                case "T": <span>Transfer</span> break;
+                                case "S": <span>Service Charge</span> break;
+                            }
+                        </td>
+                        <td>@transaction.AccountNumber</td>
+                        <td>@(transaction.DestinationAccountNumber?.ToString() ?? "-")</td>
+                        <td class="@(transaction.TransactionType == "D" || (transaction.TransactionType == "T" && transaction.DestinationAccountNumber == null) ? "amount-positive" : "amount-negative")">
+                            @transaction.Amount.ToString("C")
+                        </td>
+                        <td>@transaction.TransactionTimeUtc.ToLocalTime().ToString("dd/MM/yyyy hh:mm tt")</td>
+                        <td>@(string.IsNullOrEmpty(transaction.Comment) ? "-" : transaction.Comment)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p style="text-align: center; color: #64748b;">No transactions found for this account.</p>
+    }
+
+</body>
+</html>

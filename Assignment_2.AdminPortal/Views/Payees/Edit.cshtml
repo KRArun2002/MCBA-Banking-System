@@ -1,0 +1,63 @@
+@model PayeeViewModel
+@{
+    ViewData["Title"] = "Edit Payee";
+}
+
+<div class="page-header">
+    <h1>Edit Payee</h1>
+</div>
+
+<div class="form-container">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="PayeeID" />
+        <div asp-validation-summary="ModelOnly" class="error-summary"></div>
+
+        <div class="form-group">
+            <label asp-for="Name">Payee Name</label>
+            <input asp-for="Name" class="form-input" />
+            <span asp-validation-for="Name" class="error-message"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Address">Address</label>
+            <input asp-for="Address" class="form-input" />
+            <span asp-validation-for="Address" class="error-message"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="City">City</label>
+            <input asp-for="City" class="form-input" />
+            <span asp-validation-for="City" class="error-message"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="State">State</label>
+            <input asp-for="State" class="form-input" placeholder="VIC" maxlength="3" />
+            <span asp-validation-for="State" class="error-message"></span>
+            <small>2-3 uppercase letters (e.g., VIC, NSW, QLD)</small>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Postcode">Postcode</label>
+            <input asp-for="Postcode" class="form-input" placeholder="3000" maxlength="4" />
+            <span asp-validation-for="Postcode" class="error-message"></span>
+            <small>4 digits</small>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Phone">Phone</label>
+            <input asp-for="Phone" class="form-input" placeholder="(03) 9999 9999" maxlength="14" />
+            <span asp-validation-for="Phone" class="error-message"></span>
+            <small>Format: (0#) #### ####</small>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-success">Save Changes</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
